@@ -1,0 +1,11 @@
+#!/bin/sh
+STATE=/var/mobile/Library/Caches/com.mellamocarl.batterywidgetplus
+mkdir -p "$STATE/queue"
+chown mobile:mobile "$STATE" "$STATE/queue"
+chmod 0755 "$STATE"
+chmod 0777 "$STATE/queue"
+for d in idevice command; do
+	launchctl unload /var/jb/Library/LaunchDaemons/com.mellamocarl.batterywidgetplus.$d.plist 2>/dev/null
+	launchctl load /var/jb/Library/LaunchDaemons/com.mellamocarl.batterywidgetplus.$d.plist
+done
+exit 0
