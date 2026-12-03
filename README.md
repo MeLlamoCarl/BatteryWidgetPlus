@@ -6,6 +6,13 @@ A jailbreak tweak that adds more of your Apple devices to the native iOS **Batte
 your iPhone and Apple Watch over Wi‑Fi, AirPods, Beats and Bluetooth accessories, and your Mac
 through AirBattery. They show up with their own icons, right next to the devices iOS already lists.
 
+<p align="center">
+  <img src="docs/images/widget-small.png" height="200" alt="Small Batteries widget with iPad, Apple Watch, Mac and iPhone">
+  <img src="docs/images/widget-medium.png" height="200" alt="Medium Batteries widget">
+  <img src="docs/images/widget-large.png" height="200" alt="Large Batteries widget">
+</p>
+<p align="center"><img src="docs/images/settings.png" width="700" alt="BatteryWidget+ settings: sources, Mac (AirBattery), pair an iPhone and paired devices"></p>
+
 - **iPhone and Apple Watch over Wi‑Fi**: pair an iPhone once with a cable from Settings, and from
   then on its battery (and its paired Apple Watch's) is read over the local network, including
   whether it's charging.
