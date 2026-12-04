@@ -2,9 +2,10 @@
 
 # BatteryWidget+
 
-A jailbreak tweak that adds more of your Apple devices to the native iOS **Batteries widget**:
-your iPhone and Apple Watch over Wi‑Fi, AirPods, Beats and Bluetooth accessories, and your Mac
-through AirBattery. They show up with their own icons, right next to the devices iOS already lists.
+A jailbreak tweak for iPhone and iPad that adds more of your Apple devices to the native iOS
+**Batteries widget**: your Mac through AirBattery, AirPods, Beats and Bluetooth accessories, and,
+on an iPad, your iPhone and its Apple Watch over Wi‑Fi. They show up with their own icons, right
+next to the devices iOS already lists.
 
 <p align="center">
   <img src="docs/images/widget-small.png" height="200" alt="Small Batteries widget with iPad, Apple Watch, Mac and iPhone">
@@ -13,27 +14,41 @@ through AirBattery. They show up with their own icons, right next to the devices
 </p>
 <p align="center"><img src="docs/images/settings.png" width="700" alt="BatteryWidget+ settings: sources, Mac (AirBattery), pair an iPhone and paired devices"></p>
 
-- **iPhone and Apple Watch over Wi‑Fi**: pair an iPhone once with a cable from Settings, and from
-  then on its battery (and its paired Apple Watch's) is read over the local network, including
-  whether it's charging.
-- **AirPods and Beats**: read from their Bluetooth advertisements, with separate left, right and
-  case levels. Only the ones paired with your device are shown, not your neighbors'.
-- **Bluetooth accessories** that expose the standard battery service.
 - **Mac**: shows your Mac's battery if it runs [AirBattery](https://github.com/lihaoyun6/AirBattery)
   for macOS with Nearcast turned on.
+- **AirPods and Beats**: read from their Bluetooth advertisements, with separate left, right and
+  case levels. Only the ones paired with your device are shown, not your neighbors'. AirPods
+  already connected to the device are left to iOS, so they never show up twice.
+- **Bluetooth accessories** that expose the standard battery service.
+- **iPhone and Apple Watch over Wi‑Fi** (mainly for iPad): pair an iPhone once with a cable from
+  Settings, and from then on its battery and its Apple Watch's are read over the local network,
+  including whether they're charging.
 - **Native look**: devices appear in the stock widget with the right icon (iPhone, iPad, Apple Watch,
   Mac) and charging state.
 - **Settings panel** to turn each source on or off, pair or unpair iPhones and set the AirBattery
   Group ID.
 
+## On iPhone and on iPad
+
+| Source | iPhone | iPad |
+|---|---|---|
+| Mac (AirBattery) | ✓ | ✓ |
+| AirPods, Beats and Bluetooth accessories | ✓ | ✓ |
+| iPhone and its Apple Watch over Wi‑Fi | Not needed | ✓ |
+
+An iPhone already shows its own Apple Watch in the Batteries widget, so on an iPhone you can turn
+off **iPhone & Apple Watch (Wi‑Fi)** in the settings. On an iPad, that source is the only way to
+see your iPhone and your Apple Watch, which pairs only with the iPhone.
+
 ## Requirements
 
-- iOS 15 or later, rootless jailbreak (tested on iOS 18.6 with Dopamine).
+- iPhone or iPad with iOS 15 or later and a rootless jailbreak (tested on an iPad with iOS 18.6
+  and Dopamine).
 - Installed automatically as dependencies: `libimobiledevice6`, `usbmuxd2`, `preferenceloader`.
 
 ## Setup
 
-### iPhone and Apple Watch
+### iPhone and Apple Watch (on iPad)
 
 1. Connect the iPhone to the iPad with a cable.
 2. Open **Settings → BatteryWidget+** and tap **Pair iPhone by Cable**.
@@ -46,9 +61,9 @@ The Apple Watch is read through the iPhone, so it only shows up while it's conne
 ### Mac (AirBattery)
 
 1. On the Mac, open AirBattery's settings, create a **Group ID** and turn on **Nearcast**.
-2. Copy the Group ID and paste it in **Settings → BatteryWidget+ → Group ID** on the iPad.
+2. Copy the Group ID and paste it in **Settings → BatteryWidget+ → Group ID** on your iPhone or iPad.
 
-Only the Mac's own battery is taken from AirBattery; the iPad reads every other device itself.
+Only the Mac's own battery is taken from AirBattery; the tweak reads every other device itself.
 
 ## How it works
 
