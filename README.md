@@ -38,9 +38,19 @@ pairing options. It's useful to see, for example:
 
 Your device's own Apple Watch is already shown by iOS, so you don't need this source for it.
 
+## Installation
+
+Add my repo to Sileo, Zebra or Cydia on your iPhone, iPad or iPod touch and install **BatteryWidget+**:
+
+```
+https://mellamocarl.github.io/repo/
+```
+
+You can also download the `.deb` from [Releases](https://github.com/MeLlamoCarl/BatteryWidgetPlus/releases): `iphoneos-arm64` for rootless, `iphoneos-arm` for rootful.
+
 ## Requirements
 
-- iPhone or iPad with iOS 15 or later.
+- iPhone, iPad or iPod touch with iOS 15 or later (iPod touch not tested yet).
 - Rootless jailbreak (tested on an iPad with iOS 18.6 and Dopamine) or rootful jailbreak (the
   rootful build is not tested on a device yet).
 - Installed automatically as dependencies: `libimobiledevice6`, `usbmuxd2`, `preferenceloader`.
