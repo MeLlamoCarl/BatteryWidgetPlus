@@ -68,9 +68,14 @@ static NSString *const kStateDir = @"/var/mobile/Library/Caches/com.mellamocarl.
     if (!_specifiers) {
         NSMutableArray *specs = [NSMutableArray array];
 
-        [specs addObject:[self groupNamed:@"Sources" footer:@"Bluetooth: AirPods, Beats and nearby accessories. Wi‑Fi: paired iPhones and their Apple Watches, when they're on the same network."]];
+        // Reading iPhones and their watches over Wi-Fi only makes sense on an iPad: an iPhone
+        // already shows its own Apple Watch in the widget.
+        BOOL iPad = [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad;
+        [specs addObject:[self groupNamed:@"Sources" footer:(iPad
+            ? @"Bluetooth: AirPods, Beats and nearby accessories. Wi‑Fi: paired iPhones and their Apple Watches, when they're on the same network."
+            : @"AirPods, Beats and nearby accessories. Your Apple Watch is already shown by iOS.")]];
         [specs addObject:[self switchNamed:@"Bluetooth" key:@"BluetoothEnabled"]];
-        [specs addObject:[self switchNamed:@"iPhone & Apple Watch (Wi‑Fi)" key:@"WifiEnabled"]];
+        if (iPad) [specs addObject:[self switchNamed:@"iPhone & Apple Watch (Wi‑Fi)" key:@"WifiEnabled"]];
 
         [specs addObject:[self groupNamed:@"Mac (AirBattery)" footer:@"Shows your Mac's battery using AirBattery for macOS. On the Mac, open AirBattery Settings, turn on Nearcast and paste its Group ID here. Both devices must be on the same network."]];
         [specs addObject:[self switchNamed:@"Mac Battery" key:@"MacEnabled"]];
@@ -84,22 +89,25 @@ static NSString *const kStateDir = @"/var/mobile/Library/Caches/com.mellamocarl.
         [groupID setProperty:@YES forKey:@"noAutoCorrect"];
         [specs addObject:groupID];
 
-        [specs addObject:[self groupNamed:@"Pair an iPhone" footer:[self pairingFooter]]];
-        PSSpecifier *pair = [self buttonNamed:([self busyWith:@"pair"] ? @"Pairing…" : @"Pair iPhone by Cable") action:@selector(pair)];
-        [pair setProperty:@(!_busy) forKey:@"enabled"];
-        [specs addObject:pair];
+        if (iPad) {
+            [specs addObject:[self groupNamed:@"Pair an iPhone" footer:[self pairingFooter]]];
+            PSSpecifier *pair = [self buttonNamed:([self busyWith:@"pair"] ? @"Pairing…" : @"Pair iPhone by Cable") action:@selector(pair)];
+            [pair setProperty:@(!_busy) forKey:@"enabled"];
+            [specs addObject:pair];
 
-        NSArray *paired = _status[@"Paired"];
-        [specs addObject:[self groupNamed:@"Paired Devices" footer:([self messageForOperation:@"unpair"] ?: (paired.count ? @"Tap a device to unpair it." : @"None yet."))]];
-        for (NSDictionary *device in paired) {
-            // Like Settings > Bluetooth: name on the left, state on the right.
-            PSSpecifier *s = [PSSpecifier preferenceSpecifierNamed:device[@"Name"] target:self set:nil
-                get:@selector(deviceState:) detail:nil cell:PSTitleValueCell edit:nil];
-            [s setProperty:device[@"Online"] forKey:@"online"];
-            [s setProperty:@(!_busy) forKey:@"enabled"];
-            [s setProperty:device[@"UDID"] forKey:@"udid"];
-            [s setProperty:device[@"Name"] forKey:@"deviceName"];
-            [specs addObject:s];
+            NSArray *paired = _status[@"Paired"];
+            [specs addObject:[self groupNamed:@"Paired Devices" footer:([self messageForOperation:@"unpair"] ?: (paired.count ? @"Tap a device to unpair it." : @"None yet."))]];
+            for (NSDictionary *device in paired) {
+                // Like Settings > Bluetooth: name on the left, state on the right.
+                PSSpecifier *s = [PSSpecifier preferenceSpecifierNamed:device[@"Name"] target:self set:nil
+                    get:@selector(deviceState:) detail:nil cell:PSTitleValueCell edit:nil];
+                [s setProperty:device[@"Online"] forKey:@"online"];
+                [s setProperty:@(!_busy) forKey:@"enabled"];
+                [s setProperty:device[@"UDID"] forKey:@"udid"];
+                [s setProperty:device[@"Name"] forKey:@"deviceName"];
+                [specs addObject:s];
+            }
+
         }
 
         [specs addObject:[self groupNamed:nil footer:@"BatteryWidget+ by MeLlamoCarl. Licensed under AGPL‑3.0."]];

@@ -6,6 +6,7 @@
 // Widget extension and renderer (WidgetRenderer): give the right icon to devices BatteryCenter
 // can't draw (iPhone, iPad, Mac), based on their model number.
 
+#import <UIKit/UIKit.h>
 #import "ABScanner.h"
 #import "ABIDevices.h"
 #import "ABNearcast.h"
@@ -43,10 +44,16 @@ static NSString *GlyphForModel(NSString *model) {
 
 static ABScanner *gScanner;
 
+// Reading iPhones and their watches over Wi-Fi is only useful on an iPad: an iPhone already
+// shows its own Apple Watch in the widget.
+static BOOL IsIPad(void) {
+    return [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad;
+}
+
 static void PrefsChanged(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef info) {
     dispatch_async(dispatch_get_main_queue(), ^{
         if (!gScanner) return;
-        [[ABIDevices shared] poll];
+        if (IsIPad()) [[ABIDevices shared] poll];
         [gScanner scan];
         [[ABNearcast shared] applySettings];
     });
@@ -57,7 +64,7 @@ static void PrefsChanged(CFNotificationCenterRef center, void *observer, CFStrin
     if ([bundleID isEqualToString:@"com.apple.springboard"]) {
         ABLog(@"loaded in SpringBoard");
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(8 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-            [[ABIDevices shared] start];
+            if (IsIPad()) [[ABIDevices shared] start];
             gScanner = [ABScanner new];
             [gScanner start];
             [[ABNearcast shared] applySettings];

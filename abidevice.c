@@ -18,6 +18,7 @@
 #include <sys/select.h>
 #include <sys/socket.h>
 #include <dns_sd.h>
+#include <sys/sysctl.h>
 #include <libimobiledevice/libimobiledevice.h>
 #include <libimobiledevice/lockdown.h>
 #include <libimobiledevice/companion_proxy.h>
@@ -669,6 +670,14 @@ static void RunQueue(void) {
     }
 }
 
+// Reading iPhones over Wi-Fi is only useful on an iPad (an iPhone already shows its own watch).
+static int IsIPad(void) {
+    char machine[64] = "";
+    size_t size = sizeof(machine);
+    sysctlbyname("hw.machine", machine, &size, NULL, 0);
+    return strncmp(machine, "iPad", 4) == 0;
+}
+
 int main(int argc, char **argv) {
     gOut = stdout;
     if (argc > 1 && strcmp(argv[1], "--queue") == 0) {
@@ -681,7 +690,7 @@ int main(int argc, char **argv) {
 
     // Never hang: launchd runs it again in 2 minutes.
     alarm(90);
-    if (!PrefEnabled("WifiEnabled")) return 0;
+    if (!PrefEnabled("WifiEnabled") || !IsIPad()) return 0;
     // With a path argument, write there (atomically) instead of to standard output.
     char tmpPath[1024] = "";
     if (argc > 1) {
