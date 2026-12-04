@@ -18,7 +18,6 @@
 #include <sys/select.h>
 #include <sys/socket.h>
 #include <dns_sd.h>
-#include <sys/sysctl.h>
 #include <libimobiledevice/libimobiledevice.h>
 #include <libimobiledevice/lockdown.h>
 #include <libimobiledevice/companion_proxy.h>
@@ -291,11 +290,11 @@ static void EnsureStateDir(void) {
     chmod(kQueueDir, 0777);
 }
 
-static int PrefEnabled(const char *key) {
+static int PrefEnabled(const char *key, int fallback) {
     plist_t prefs = ReadPlistFile(kPrefsPath);
     if (!prefs) prefs = ReadPlistFile(kPrefsPathRootful);
     plist_t value = prefs ? plist_dict_get_item(prefs, key) : NULL;
-    int enabled = value ? GetBool(value) : 1;
+    int enabled = value ? GetBool(value) : fallback;
     plist_free(prefs);
     return enabled;
 }
@@ -534,7 +533,7 @@ static int FixMACs(char udids[][64], int count) {
 // --- Commands ----------------------------------------------------------------
 
 static void CommandPair(void) {
-    Status("working", "Looking for an iPhone connected by cable…");
+    Status("working", "Looking for a device connected by cable…");
     idevice_info_t *devices = NULL;
     int count = 0;
     char udid[64] = "";
@@ -548,7 +547,7 @@ static void CommandPair(void) {
         idevice_device_list_extended_free(devices);
     }
     if (!udid[0]) {
-        Status("error", "No iPhone is connected to the iPad by cable.");
+        Status("error", "No iPhone or iPad is connected by cable.");
         return;
     }
 
@@ -556,7 +555,7 @@ static void CommandPair(void) {
     lockdownd_client_t client = NULL;
     if (idevice_new_with_options(&device, udid, IDEVICE_LOOKUP_USBMUX) != IDEVICE_E_SUCCESS ||
         lockdownd_client_new(device, &client, "abidevice") != LOCKDOWN_E_SUCCESS) {
-        Status("error", "Could not talk to the iPhone. Unplug it and plug it back in.");
+        Status("error", "Could not talk to the device. Unplug it and plug it back in.");
         if (device) idevice_free(device);
         return;
     }
@@ -564,8 +563,8 @@ static void CommandPair(void) {
     lockdownd_error_t err = LOCKDOWN_E_UNKNOWN_ERROR;
     for (int attempt = 0; attempt < 40; attempt++) {
         err = lockdownd_pair(client, NULL);
-        if (err == LOCKDOWN_E_PASSWORD_PROTECTED) Status("waiting", "Unlock the iPhone.");
-        else if (err == LOCKDOWN_E_PAIRING_DIALOG_RESPONSE_PENDING) Status("waiting", "On the iPhone, tap “Trust” and enter the passcode.");
+        if (err == LOCKDOWN_E_PASSWORD_PROTECTED) Status("waiting", "Unlock the device.");
+        else if (err == LOCKDOWN_E_PAIRING_DIALOG_RESPONSE_PENDING) Status("waiting", "On the device, tap “Trust” and enter its passcode.");
         else break;
         sleep(3);
     }
@@ -573,7 +572,7 @@ static void CommandPair(void) {
     client = NULL;
 
     if (err == LOCKDOWN_E_USER_DENIED_PAIRING) {
-        Status("error", "“Don’t Trust” was tapped on the iPhone. Unplug it and try again.");
+        Status("error", "“Don’t Trust” was tapped on the device. Unplug it and try again.");
         idevice_free(device);
         return;
     }
@@ -599,11 +598,11 @@ static void CommandPair(void) {
     }
     idevice_free(device);
 
-    Status("working", "Looking for the iPhone on the Wi‑Fi network…");
+    Status("working", "Looking for the device on the Wi‑Fi network…");
     char one[1][64];
     snprintf(one[0], 64, "%s", udid);
     FixMACs(one, 1);
-    Status("done", "Done. You can unplug the cable; the iPhone will show up in the widget in a few minutes.");
+    Status("done", "Done. You can unplug the cable; the device will show up in the widget in a few minutes.");
 }
 
 static void CommandUnpair(const char *udid) {
@@ -670,14 +669,6 @@ static void RunQueue(void) {
     }
 }
 
-// Reading iPhones over Wi-Fi is only useful on an iPad (an iPhone already shows its own watch).
-static int IsIPad(void) {
-    char machine[64] = "";
-    size_t size = sizeof(machine);
-    sysctlbyname("hw.machine", machine, &size, NULL, 0);
-    return strncmp(machine, "iPad", 4) == 0;
-}
-
 int main(int argc, char **argv) {
     gOut = stdout;
     if (argc > 1 && strcmp(argv[1], "--queue") == 0) {
@@ -690,7 +681,7 @@ int main(int argc, char **argv) {
 
     // Never hang: launchd runs it again in 2 minutes.
     alarm(90);
-    if (!PrefEnabled("WifiEnabled") || !IsIPad()) return 0;
+    if (!PrefEnabled("WifiEnabled", 0)) return 0;
     // With a path argument, write there (atomically) instead of to standard output.
     char tmpPath[1024] = "";
     if (argc > 1) {

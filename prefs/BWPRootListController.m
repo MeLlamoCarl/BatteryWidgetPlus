@@ -23,12 +23,16 @@ static NSString *const kStateDir = @"/var/mobile/Library/Caches/com.mellamocarl.
 - (NSString *)statusPath { return [kStateDir stringByAppendingPathComponent:@"status.plist"]; }
 
 - (PSSpecifier *)switchNamed:(NSString *)name key:(NSString *)key {
+    return [self switchNamed:name key:key default:YES];
+}
+
+- (PSSpecifier *)switchNamed:(NSString *)name key:(NSString *)key default:(BOOL)defaultValue {
     PSSpecifier *s = [PSSpecifier preferenceSpecifierNamed:name target:self
         set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
         detail:nil cell:PSSwitchCell edit:nil];
     [s setProperty:key forKey:@"key"];
     [s setProperty:kDomain forKey:@"defaults"];
-    [s setProperty:@YES forKey:@"default"];
+    [s setProperty:@(defaultValue) forKey:@"default"];
     [s setProperty:kPrefsChanged forKey:@"PostNotification"];
     return s;
 }
@@ -59,23 +63,17 @@ static NSString *const kStateDir = @"/var/mobile/Library/Caches/com.mellamocarl.
 
 - (NSString *)pairingFooter {
     NSString *message = [self messageForOperation:@"pair"];
-    if (message && [self busyWith:@"pair"]) return [message stringByAppendingString:@"\n\nPairing can take a couple of minutes. Keep the iPhone connected until it finishes."];
+    if (message && [self busyWith:@"pair"]) return [message stringByAppendingString:@"\n\nPairing can take a couple of minutes. Keep the device connected until it finishes."];
     if (message) return message;
-    return @"Connect the iPhone to the iPad with a cable and tap the button. On the iPhone, tap “Trust” and enter its passcode. You only need to do this once: after that it's read over Wi‑Fi, along with its Apple Watch.";
+    return @"Connect the other iPhone or iPad with a cable and tap the button. On that device, tap “Trust” and enter its passcode. You only need to do this once: after that it's read over Wi‑Fi, along with its Apple Watch, while both are on the same network.";
 }
 
 - (NSArray *)specifiers {
     if (!_specifiers) {
         NSMutableArray *specs = [NSMutableArray array];
 
-        // Reading iPhones and their watches over Wi-Fi only makes sense on an iPad: an iPhone
-        // already shows its own Apple Watch in the widget.
-        BOOL iPad = [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad;
-        [specs addObject:[self groupNamed:@"Sources" footer:(iPad
-            ? @"Bluetooth: AirPods, Beats and nearby accessories. Wi‑Fi: paired iPhones and their Apple Watches, when they're on the same network."
-            : @"AirPods, Beats and nearby accessories. Your Apple Watch is already shown by iOS.")]];
+        [specs addObject:[self groupNamed:@"Sources" footer:@"AirPods, Beats and nearby Bluetooth accessories."]];
         [specs addObject:[self switchNamed:@"Bluetooth" key:@"BluetoothEnabled"]];
-        if (iPad) [specs addObject:[self switchNamed:@"iPhone & Apple Watch (Wi‑Fi)" key:@"WifiEnabled"]];
 
         [specs addObject:[self groupNamed:@"Mac (AirBattery)" footer:@"Shows your Mac's battery using AirBattery for macOS. On the Mac, open AirBattery Settings, turn on Nearcast and paste its Group ID here. Both devices must be on the same network."]];
         [specs addObject:[self switchNamed:@"Mac Battery" key:@"MacEnabled"]];
@@ -89,9 +87,16 @@ static NSString *const kStateDir = @"/var/mobile/Library/Caches/com.mellamocarl.
         [groupID setProperty:@YES forKey:@"noAutoCorrect"];
         [specs addObject:groupID];
 
-        if (iPad) {
-            [specs addObject:[self groupNamed:@"Pair an iPhone" footer:[self pairingFooter]]];
-            PSSpecifier *pair = [self buttonNamed:([self busyWith:@"pair"] ? @"Pairing…" : @"Pair iPhone by Cable") action:@selector(pair)];
+        // Optional: read other iPhones, iPads and their Apple Watches over Wi-Fi. Turning it on
+        // shows the pairing options.
+        BOOL wifi = [[self readPreferenceValue:[self switchNamed:@"" key:@"WifiEnabled" default:NO]] boolValue];
+        [specs addObject:[self groupNamed:@"Other Devices" footer:(wifi ? nil
+            : @"Show the battery of another iPhone or iPad, and of its Apple Watch, over Wi‑Fi. It needs to be paired once with a cable.")]];
+        [specs addObject:[self switchNamed:@"Other Devices over Wi‑Fi" key:@"WifiEnabled" default:NO]];
+
+        if (wifi) {
+            [specs addObject:[self groupNamed:@"Pair a Device" footer:[self pairingFooter]]];
+            PSSpecifier *pair = [self buttonNamed:([self busyWith:@"pair"] ? @"Pairing…" : @"Pair by Cable") action:@selector(pair)];
             [pair setProperty:@(!_busy) forKey:@"enabled"];
             [specs addObject:pair];
 
@@ -163,6 +168,11 @@ static NSString *const kStateDir = @"/var/mobile/Library/Caches/com.mellamocarl.
     [self send:@"pair"];
 }
 
+- (void)setPreferenceValue:(id)value specifier:(PSSpecifier *)specifier {
+    [super setPreferenceValue:value specifier:specifier];
+    if ([[specifier propertyForKey:@"key"] isEqualToString:@"WifiEnabled"]) [self reloadSpecifiers];
+}
+
 - (NSString *)deviceState:(PSSpecifier *)specifier {
     return [[specifier propertyForKey:@"online"] boolValue] ? @"Connected" : @"Not Connected";
 }
@@ -186,7 +196,7 @@ static NSString *const kStateDir = @"/var/mobile/Library/Caches/com.mellamocarl.
         preferredStyle:UIAlertControllerStyleActionSheet];
     [a addAction:[UIAlertAction actionWithTitle:@"Unpair" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
         self->_busy = YES;
-        self->_status = @{@"State": @"working", @"Operation": @"unpair", @"Message": @"Desvinculando…", @"Paired": self->_status[@"Paired"] ?: @[]};
+        self->_status = @{@"State": @"working", @"Operation": @"unpair", @"Message": @"Unpairing…", @"Paired": self->_status[@"Paired"] ?: @[]};
         self->_statusDate = [NSDate date];
         [self reloadSpecifiers];
         [self send:[@"unpair " stringByAppendingString:udid]];

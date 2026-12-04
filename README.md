@@ -4,7 +4,7 @@
 
 A jailbreak tweak for iPhone and iPad that adds more of your Apple devices to the native iOS
 **Batteries widget**: your Mac through AirBattery, AirPods, Beats and Bluetooth accessories, and,
-on an iPad, your iPhone and its Apple Watch over Wi‑Fi. They show up with their own icons, right
+optionally, your other iPhones and iPads with their Apple Watches over Wi‑Fi. They show up with their own icons, right
 next to the devices iOS already lists.
 
 <p align="center">
@@ -20,7 +20,7 @@ next to the devices iOS already lists.
   case levels. Only the ones paired with your device are shown, not your neighbors'. AirPods
   already connected to the device are left to iOS, so they never show up twice.
 - **Bluetooth accessories** that expose the standard battery service.
-- **iPhone and Apple Watch over Wi‑Fi** (mainly for iPad): pair an iPhone once with a cable from
+- **Other devices over Wi‑Fi** (optional): pair another iPhone or iPad once with a cable from
   Settings, and from then on its battery and its Apple Watch's are read over the local network,
   including whether they're charging.
 - **Native look**: devices appear in the stock widget with the right icon (iPhone, iPad, Apple Watch,
@@ -28,17 +28,15 @@ next to the devices iOS already lists.
 - **Settings panel** to turn each source on or off, pair or unpair iPhones and set the AirBattery
   Group ID.
 
-## On iPhone and on iPad
+## Other devices over Wi‑Fi
 
-| Source | iPhone | iPad |
-|---|---|---|
-| Mac (AirBattery) | ✓ | ✓ |
-| AirPods, Beats and Bluetooth accessories | ✓ | ✓ |
-| iPhone and its Apple Watch over Wi‑Fi | Not needed | ✓ |
+This source is off by default. Turn on **Other Devices over Wi‑Fi** in the settings to show the
+pairing options. It's useful to see, for example:
 
-An iPhone already shows its own Apple Watch in the Batteries widget, so on an iPhone you can turn
-off **iPhone & Apple Watch (Wi‑Fi)** in the settings. On an iPad, that source is the only way to
-see your iPhone and your Apple Watch, which pairs only with the iPhone.
+- on an iPad, your iPhone and its Apple Watch (an Apple Watch pairs only with an iPhone);
+- on an iPhone, your iPad or another iPhone.
+
+Your device's own Apple Watch is already shown by iOS, so you don't need this source for it.
 
 ## Requirements
 
@@ -48,15 +46,15 @@ see your iPhone and your Apple Watch, which pairs only with the iPhone.
 
 ## Setup
 
-### iPhone and Apple Watch (on iPad)
+### Other devices over Wi‑Fi
 
-1. Connect the iPhone to the iPad with a cable.
-2. Open **Settings → BatteryWidget+** and tap **Pair iPhone by Cable**.
-3. On the iPhone, tap **Trust** and enter its passcode. Pairing can take a couple of minutes.
-4. Unplug the cable. The iPhone and its Apple Watch show up in the widget within a few minutes,
+1. Open **Settings → BatteryWidget+** and turn on **Other Devices over Wi‑Fi**.
+2. Connect the other iPhone or iPad with a cable and tap **Pair by Cable**.
+3. On that device, tap **Trust** and enter its passcode. Pairing can take a couple of minutes.
+4. Unplug the cable. The device and its Apple Watch show up in the widget within a few minutes,
    as long as both devices are on the same Wi‑Fi network.
 
-The Apple Watch is read through the iPhone, so it only shows up while it's connected to it.
+An Apple Watch is read through its iPhone, so it only shows up while it's connected to it.
 
 ### Mac (AirBattery)
 
