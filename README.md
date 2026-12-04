@@ -93,6 +93,11 @@ make package FINALPACKAGE=1 ROOTFUL=1  # rootful (iphoneos-arm)
 - [libimobiledevice](https://libimobiledevice.org) and the
   [comptest](https://gist.github.com/nikias/ebc6e975dc908f3741af0f789c5b1088) example by Nikias Bassen.
 
+## Contact
+
+- X: [@mellamocarl69](https://x.com/mellamocarl69)
+- GitHub: [MeLlamoCarl](https://github.com/MeLlamoCarl)
+
 ## License
 
 [AGPL‑3.0](LICENSE). © MeLlamoCarl.

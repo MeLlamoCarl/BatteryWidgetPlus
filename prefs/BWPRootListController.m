@@ -115,7 +115,13 @@ static NSString *const kStateDir = @"/var/mobile/Library/Caches/com.mellamocarl.
 
         }
 
-        [specs addObject:[self groupNamed:nil footer:@"BatteryWidget+ by MeLlamoCarl. Licensed under AGPL‑3.0."]];
+        [specs addObject:[self groupNamed:@"Contact" footer:@"BatteryWidget+ by MeLlamoCarl. Licensed under AGPL‑3.0."]];
+        PSSpecifier *x = [self buttonNamed:@"X (@mellamocarl69)" action:@selector(openLink:)];
+        [x setProperty:@"https://x.com/mellamocarl69" forKey:@"url"];
+        [specs addObject:x];
+        PSSpecifier *github = [self buttonNamed:@"GitHub (MeLlamoCarl)" action:@selector(openLink:)];
+        [github setProperty:@"https://github.com/MeLlamoCarl" forKey:@"url"];
+        [specs addObject:github];
         _specifiers = specs;
     }
     return _specifiers;
@@ -132,6 +138,11 @@ static NSString *const kStateDir = @"/var/mobile/Library/Caches/com.mellamocarl.
     [super viewWillDisappear:animated];
     [_timer invalidate];
     _timer = nil;
+}
+
+- (void)openLink:(PSSpecifier *)specifier {
+    NSURL *url = [NSURL URLWithString:[specifier propertyForKey:@"url"]];
+    [[UIApplication sharedApplication] openURL:url options:@{} completionHandler:nil];
 }
 
 - (void)loadStatus {
