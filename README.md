@@ -2,6 +2,12 @@
 
 # BatteryWidget+
 
+<p align="center">
+  <a href="https://mellamocarl.github.io/repo/add/sileo/"><img src="https://img.shields.io/badge/Add_to-Sileo-2F80ED?style=for-the-badge" alt="Add to Sileo"></a>
+  <a href="https://mellamocarl.github.io/repo/add/zebra/"><img src="https://img.shields.io/badge/Add_to-Zebra-8E44AD?style=for-the-badge" alt="Add to Zebra"></a>
+  <a href="https://mellamocarl.github.io/repo/add/cydia/"><img src="https://img.shields.io/badge/Add_to-Cydia-A0522D?style=for-the-badge" alt="Add to Cydia"></a>
+</p>
+
 A jailbreak tweak for iPhone and iPad that adds more of your Apple devices to the native iOS
 **Batteries widget**: your Mac through AirBattery, AirPods, Beats and Bluetooth accessories, and,
 optionally, your other iPhones and iPads with their Apple Watches over Wi‑Fi. They show up with their own icons, right
