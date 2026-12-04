@@ -6,7 +6,7 @@
 	<string>com.mellamocarl.batterywidgetplus.idevice</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/var/jb/usr/libexec/batterywidgetplus/abidevice</string>
+		<string>@PREFIX@/usr/libexec/batterywidgetplus/abidevice</string>
 		<string>/var/mobile/Library/Caches/com.mellamocarl.batterywidgetplus.idevices.json</string>
 	</array>
 	<key>StartInterval</key>

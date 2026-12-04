@@ -6,7 +6,7 @@
 	<string>com.mellamocarl.batterywidgetplus.command</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/var/jb/usr/libexec/batterywidgetplus/abidevice</string>
+		<string>@PREFIX@/usr/libexec/batterywidgetplus/abidevice</string>
 		<string>--queue</string>
 	</array>
 	<key>QueueDirectories</key>

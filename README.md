@@ -40,8 +40,9 @@ Your device's own Apple Watch is already shown by iOS, so you don't need this so
 
 ## Requirements
 
-- iPhone or iPad with iOS 15 or later and a rootless jailbreak (tested on an iPad with iOS 18.6
-  and Dopamine).
+- iPhone or iPad with iOS 15 or later.
+- Rootless jailbreak (tested on an iPad with iOS 18.6 and Dopamine) or rootful jailbreak (the
+  rootful build is not tested on a device yet).
 - Installed automatically as dependencies: `libimobiledevice6`, `usbmuxd2`, `preferenceloader`.
 
 ## Setup
@@ -78,7 +79,8 @@ Only the Mac's own battery is taken from AirBattery; the tweak reads every other
 Requires [Theos](https://theos.dev).
 
 ```bash
-make package FINALPACKAGE=1
+make package FINALPACKAGE=1            # rootless (iphoneos-arm64)
+make package FINALPACKAGE=1 ROOTFUL=1  # rootful (iphoneos-arm)
 ```
 
 `vendor/` holds the libimobiledevice and libplist headers and libraries (LGPL‑2.1) that
