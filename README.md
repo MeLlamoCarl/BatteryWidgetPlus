@@ -18,6 +18,8 @@ next to the devices iOS already lists.
   <img src="docs/images/widget-medium.png" height="200" alt="Medium Batteries widget">
   <img src="docs/images/widget-large.png" height="200" alt="Large Batteries widget">
 </p>
+<p align="center"><img src="docs/images/lock-screen.png" width="700" alt="Lock Screen widgets with iPhone, Apple Watch, Mac and iPad"></p>
+<p align="center"><img src="docs/images/widget-gallery.png" width="700" alt="Batteries widget gallery showing the Apple Watch"></p>
 <p align="center"><img src="docs/images/settings.png" width="700" alt="BatteryWidget+ settings: sources, Mac (AirBattery), pair an iPhone and paired devices"></p>
 
 - **Mac**: shows your Mac's battery if it runs [AirBattery](https://github.com/lihaoyun6/AirBattery)
