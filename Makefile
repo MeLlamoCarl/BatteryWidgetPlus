@@ -32,4 +32,4 @@ before-package::
 	@grep -rl "@PREFIX@" "$(THEOS_STAGING_DIR)" | xargs perl -pi -e 's#\@PREFIX\@#$(THEOS_PACKAGE_INSTALL_PREFIX)#g'
 
 after-install::
-	install.exec "sbreload"
+	install.exec "aic respring 2>/dev/null || respring 2>/dev/null || sbreload"
