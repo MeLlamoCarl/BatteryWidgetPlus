@@ -93,7 +93,7 @@ static plist_t WatchValue(idevice_t device, const char *watch, const char *key) 
 static plist_t PlistFromFile(const char *path);
 static int PlistToFile(const char *path, plist_t node, mode_t mode);
 #define kWatchCachePath "/var/mobile/Library/Caches/com.mellamocarl.batterywidgetplus/watches.plist"
-#define kWatchCacheMaxAge 900
+#define kWatchCacheMaxAge 1200
 
 // The watch list, retried with a new connection: the iPhone sometimes answers with
 // a generic error (-256) and succeeds on the next try.

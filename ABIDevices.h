@@ -7,4 +7,7 @@
 - (void)poll;
 // YES if there is recent Wi-Fi data for a device with that name (so BLE does not duplicate it).
 - (BOOL)hasRecentDeviceNamed:(NSString *)name;
+- (void)rememberWatchName:(NSString *)name udid:(NSString *)udid;
+// YES while the last idevice reading included an Apple Watch.
+@property (nonatomic, readonly) BOOL hasRecentWatch;
 @end

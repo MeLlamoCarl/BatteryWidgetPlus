@@ -10,7 +10,7 @@
 		<string>/var/mobile/Library/Caches/com.mellamocarl.batterywidgetplus.idevices.json</string>
 	</array>
 	<key>StartInterval</key>
-	<integer>120</integer>
+	<integer>60</integer>
 	<key>StandardErrorPath</key>
 	<string>/var/mobile/Library/Logs/BatteryWidgetPlus-idevice.log</string>
 	<key>RunAtLoad</key>

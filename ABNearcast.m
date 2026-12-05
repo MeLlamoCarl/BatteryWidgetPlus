@@ -2,6 +2,7 @@
 #import "ABPowerSources.h"
 #import "ABPrefs.h"
 #import "ABLog.h"
+#import "ABIDevices.h"
 #import <MultipeerConnectivity/MultipeerConnectivity.h>
 #import <CommonCrypto/CommonHMAC.h>
 #import <CommonCrypto/CommonCryptor.h>
@@ -14,6 +15,11 @@ extern CCCryptorStatus CCCryptorGCMOneshotDecrypt(CCAlgorithm alg, const void *k
 
 static NSString *const kServiceType = @"airbattery-nc";
 static NSString *const kMacPrefix = @"mac-";
+static NSString *const kWatchPrefix = @"ncwatch-";
+// AirBattery keeps showing a device for 20 minutes after its last reading; so do we.
+static const NSTimeInterval kMaxWatchAge = 1200;
+// AirBattery only sends its list when asked, so it's asked again every minute.
+static const NSTimeInterval kRefreshInterval = 60;
 
 @interface ABNearcast () <MCSessionDelegate, MCNearbyServiceAdvertiserDelegate>
 @end
@@ -24,6 +30,7 @@ static NSString *const kMacPrefix = @"mac-";
     MCPeerID *_me;
     MCSession *_session;
     MCNearbyServiceAdvertiser *_advertiser;
+    NSTimer *_refreshTimer;
 }
 
 + (instancetype)shared {
@@ -85,18 +92,21 @@ static BOOL IsValidGroupID(NSString *groupID) {
     _advertiser = [[MCNearbyServiceAdvertiser alloc] initWithPeer:_me discoveryInfo:nil serviceType:kServiceType];
     _advertiser.delegate = self;
     [_advertiser startAdvertisingPeer];
+    _refreshTimer = [NSTimer scheduledTimerWithTimeInterval:kRefreshInterval target:self selector:@selector(refresh) userInfo:nil repeats:YES];
     ABLog(@"Nearcast: started");
 }
 
 - (void)stop {
     if (!_advertiser) return;
+    [_refreshTimer invalidate];
+    _refreshTimer = nil;
     [_advertiser stopAdvertisingPeer];
     _advertiser.delegate = nil;
     _advertiser = nil;
     [_session disconnect];
     _session.delegate = nil;
     _session = nil;
-    [[ABPowerSources shared] removeWhere:^BOOL(NSString *identifier) { return [identifier hasPrefix:kMacPrefix]; }];
+    [[ABPowerSources shared] removeWhere:^BOOL(NSString *identifier) { return [identifier hasPrefix:kMacPrefix] || [identifier hasPrefix:kWatchPrefix]; }];
     ABLog(@"Nearcast: stopped");
 }
 
@@ -116,6 +126,10 @@ static BOOL IsValidGroupID(NSString *groupID) {
     if (state == MCSessionStateConnected) {
         dispatch_async(dispatch_get_main_queue(), ^{ [self requestResend:peerID]; });
     }
+}
+
+- (void)refresh {
+    for (MCPeerID *peer in _session.connectedPeers) [self requestResend:peer];
 }
 
 // Same envelope MultipeerKit uses: {"type": "Data", "payload": base64(NCMessage JSON)}.
@@ -148,8 +162,13 @@ static BOOL IsValidGroupID(NSString *groupID) {
         return;
     }
     for (NSDictionary *d in devices) {
-        // Only the Mac's own battery: the iPad already reads everything else itself.
-        if (![d isKindOfClass:[NSDictionary class]] || ![d[@"deviceID"] isEqual:@"@MacInternalBattery"]) continue;
+        if (![d isKindOfClass:[NSDictionary class]]) continue;
+        if ([d[@"deviceType"] isEqual:@"Watch"]) {
+            [self publishWatch:d];
+            continue;
+        }
+        // Apart from Apple Watches, only the Mac's own battery: the device reads everything else itself.
+        if (![d[@"deviceID"] isEqual:@"@MacInternalBattery"]) continue;
         if (![d[@"hasBattery"] boolValue]) continue;
         ABBattery *battery = [ABBattery new];
         NSString *sender = [message[@"sender"] description] ?: peerID.displayName;
@@ -161,6 +180,27 @@ static BOOL IsValidGroupID(NSString *groupID) {
         battery.charging = [d[@"isCharging"] integerValue] != 0;
         [[ABPowerSources shared] publish:battery];
     }
+}
+
+// An Apple Watch the Mac reads through its iPhone. The iPhone's watch service often refuses
+// connections from this device while it answers the Mac, so the Mac's reading is used as a
+// fallback; a recent reading of our own always wins.
+- (void)publishWatch:(NSDictionary *)d {
+    NSString *name = d[@"deviceName"];
+    if (![name isKindOfClass:[NSString class]] || !name.length) return;
+    NSTimeInterval updated = [d[@"lastUpdate"] doubleValue];
+    if (updated <= 0 || [NSDate date].timeIntervalSince1970 - updated > kMaxWatchAge) return;
+    [[ABIDevices shared] rememberWatchName:name udid:[d[@"deviceID"] description]];
+    if ([ABIDevices shared].hasRecentWatch || [[ABIDevices shared] hasRecentDeviceNamed:name]) return;
+    ABBattery *battery = [ABBattery new];
+    battery.identifier = [kWatchPrefix stringByAppendingString:[d[@"deviceID"] description] ?: name];
+    battery.name = name;
+    NSString *model = d[@"deviceModel"];
+    battery.modelNumber = [model isKindOfClass:[NSString class]] && model.length ? model : @"Watch";
+    battery.level = [d[@"batteryLevel"] integerValue];
+    battery.charging = [d[@"isCharging"] integerValue] != 0;
+    [[ABPowerSources shared] publish:battery];
+    [[ABPowerSources shared] removeOthersNamed:name keeping:battery.identifier];
 }
 
 - (void)session:(MCSession *)session didReceiveStream:(NSInputStream *)stream withName:(NSString *)streamName fromPeer:(MCPeerID *)peerID {}
