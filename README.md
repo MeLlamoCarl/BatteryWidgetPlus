@@ -8,7 +8,7 @@
   <a href="https://mellamocarl.github.io/repo/add/cydia/"><img src="https://img.shields.io/badge/Add_to-Cydia-A0522D?style=for-the-badge" alt="Add to Cydia"></a>
 </p>
 
-A jailbreak tweak for iPhone, iPad and iPod touch that adds more of your Apple devices to the native iOS
+A jailbreak tweak for iPhone and iPad that adds more of your Apple devices to the native iOS
 **Batteries widget**: your Mac through AirBattery, AirPods, Beats and Bluetooth accessories, and,
 optionally, your other iPhones and iPads with their Apple Watches over Wi‑Fi. They show up with their own icons, right
 next to the devices iOS already lists.
@@ -48,7 +48,7 @@ Your device's own Apple Watch is already shown by iOS, so you don't need this so
 
 ## Installation
 
-Add my repo to Sileo, Zebra or Cydia on your iPhone, iPad or iPod touch and install **BatteryWidget+**:
+Add my repo to Sileo, Zebra or Cydia on your iPhone or iPad and install **BatteryWidget+**:
 
 ```
 https://mellamocarl.github.io/repo/
@@ -58,8 +58,8 @@ You can also download the `.deb` from [Releases](https://github.com/MeLlamoCarl/
 
 ## Requirements
 
-- iPhone, iPad or iPod touch with iOS 15 or later (iPod touch not tested yet).
-- Rootless jailbreak (tested on an iPad with iOS 18.6 and Dopamine) or rootful jailbreak (the
+- iPhone or iPad with iOS 17 or later. Support for iOS 15 and 16 will come back in a later version.
+- Rootless jailbreak (tested on an iPhone 11 with iOS 17.6.1 and an iPad with iPadOS 18.6, both with Dopamine) or rootful jailbreak (the
   rootful build is not tested on a device yet).
 - Installed automatically as dependencies: `libimobiledevice6`, `usbmuxd2`, `preferenceloader`.
 

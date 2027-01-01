@@ -1,9 +1,9 @@
 Package: com.mellamocarl.batterywidgetplus
 Name: BatteryWidget+
-Version: 1.0.7
+Version: 1.0.8
 Architecture: iphoneos-arm
 Description: Adds your Mac (via AirBattery), AirPods, Beats and Bluetooth accessories to the Batteries widget on iPhone and iPad, plus other iPhones and iPads with their Apple Watches over Wi-Fi.
 Maintainer: MeLlamoCarl
 Author: MeLlamoCarl
 Section: Tweaks
-Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0), libimobiledevice6, usbmuxd2, preferenceloader
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 17.0), libimobiledevice6, usbmuxd2, preferenceloader
