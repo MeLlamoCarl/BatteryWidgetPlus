@@ -5,7 +5,8 @@ include $(THEOS)/makefiles/common.mk
 
 BUNDLE_NAME = BatteryWidgetPlusPrefs
 BatteryWidgetPlusPrefs_FILES = BWPRootListController.m
-BatteryWidgetPlusPrefs_CFLAGS = -fobjc-arc
+# Recent Xcode versions sign the class_ro pointer on arm64e, which crashes on iOS 15.0.
+BatteryWidgetPlusPrefs_CFLAGS = -fobjc-arc -fno-ptrauth-objc-class-ro
 BatteryWidgetPlusPrefs_FRAMEWORKS = UIKit
 BatteryWidgetPlusPrefs_PRIVATE_FRAMEWORKS = Preferences
 BatteryWidgetPlusPrefs_INSTALL_PATH = /Library/PreferenceBundles

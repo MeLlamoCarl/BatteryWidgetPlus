@@ -9,7 +9,8 @@ include $(THEOS)/makefiles/common.mk
 
 TWEAK_NAME = BatteryWidgetPlus
 BatteryWidgetPlus_FILES = Tweak.x ABScanner.m ABPowerSources.m ABIDevices.m ABNearcast.m ABLog.m
-BatteryWidgetPlus_CFLAGS = -fobjc-arc
+# Recent Xcode versions sign the class_ro pointer on arm64e, which crashes on iOS 15.0.
+BatteryWidgetPlus_CFLAGS = -fobjc-arc -fno-ptrauth-objc-class-ro
 BatteryWidgetPlus_FRAMEWORKS = CoreBluetooth IOKit MultipeerConnectivity UIKit
 
 include $(THEOS_MAKE_PATH)/tweak.mk
